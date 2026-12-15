@@ -1,0 +1,47 @@
+﻿# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Test and coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+logs/
+*.log
+
+# Generated reports
+reports/
+
+# Backups
+backups/
+
+# Temporary and debug files
+*.tmp
+*.bak
+nexa_debug.txt
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+/main_backup_core_1.py
+/main_old.py
+/main_v3_backup.py

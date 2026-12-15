@@ -1,0 +1,19 @@
+{
+    "app_name": "Nexa AI",
+    "version": "1.0.0",
+    "language": "fa",
+    "max_search_results": 8,
+    "reports_directory": "reports",
+    "history_enabled": false,
+    "auto_save_reports": false,
+    "ai_history_enabled": false,
+    "ai_provider": {
+    "active_provider": "gemini",
+    "providers": {
+        "gemini": {
+            "api_key_env": "GEMINI_API_KEY",
+            "model_id": "gemini-2.5-flash",
+            "timeout": 30
+        }
+    }
+}       }
