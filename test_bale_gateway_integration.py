@@ -69,7 +69,12 @@ def test_bale_message_to_gateway_and_back(tmp_path, monkeypatch):
     assert "سلام Nexa" in sent_messages[0]["text"]
     assert "MockProvider" in sent_messages[0]["text"]
 
-    history = conversation_manager.get_history(str(test_chat_id))
+    history = conversation_manager.get_history(str(test_user_id))
+    chat_history = conversation_manager.get_history(str(test_chat_id))
+
+    assert len(chat_history) == 0
+
+
 
     assert len(history) == 2
     assert history[0]["content"] == "سلام Nexa"

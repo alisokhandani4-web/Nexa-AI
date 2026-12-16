@@ -1,16 +1,12 @@
+
 import logging
 
 from typing import Optional, Callable
 
 from .ai.provider_manager import ProviderManager
-from .ai.conversation import ConversationManager
 
 
 logger = logging.getLogger(__name__)
-
-
-
-
 
 
 class NexaGateway:
@@ -66,14 +62,25 @@ class NexaGateway:
 
         message = message.strip()
 
+        effective_user_id = (
+            user_id if user_id is not None else chat_id
+        )
+
         if message == "/help":
             return self.get_help_message()
 
         if message == "/report":
-            return self.handle_report(chat_id)
+            return self.handle_report(
+                chat_id,
+                user_id=effective_user_id
+            )
 
         if message == "/research" or message.startswith("/research "):
-            return self.handle_research(chat_id, message)
+            return self.handle_research(
+                chat_id,
+                message,
+                user_id=effective_user_id
+            )
 
         if message == "/provider":
             return self.handle_provider_status(user_id)
@@ -93,7 +100,11 @@ class NexaGateway:
                 "برای مشاهده راهنما، /help را ارسال کنید."
             )
 
-        return self.handle_general_ai(chat_id, message)
+        return self.handle_general_ai(
+            chat_id,
+            message,
+            user_id=effective_user_id
+        )
 
     def handle_provider_status(self, user_id=None):
 
@@ -172,7 +183,9 @@ class NexaGateway:
             logger.exception("Could not change active provider.")
             return "تغییر Provider با خطا مواجه شد."
 
-    def handle_research(self, chat_id, message):
+    def handle_research(self, chat_id, message, user_id=None):
+
+        session_id = user_id if user_id is not None else chat_id
 
         query = message[len("/research"):].strip()
 
@@ -187,7 +200,10 @@ class NexaGateway:
             return "موتور پژوهش در دسترس نیست."
 
         try:
-            result = self.research_service.search(chat_id, query)
+            result = self.research_service.search(
+                session_id,
+                query
+            )
 
             if not isinstance(result, dict):
                 return "پاسخ موتور پژوهش معتبر نیست."
@@ -207,18 +223,25 @@ class NexaGateway:
             logger.exception("Research request failed.")
             return "در اجرای درخواست پژوهشی خطایی رخ داد."
 
-    def handle_report(self, chat_id):
+    def handle_report(self, chat_id, user_id=None):
+
+        session_id = user_id if user_id is not None else chat_id
 
         if self.research_service is None:
             return "موتور پژوهش در دسترس نیست."
 
         try:
-            result = self.research_service.create_report(chat_id)
+            result = self.research_service.create_report(
+                session_id
+            )
 
             if not isinstance(result, tuple) or len(result) != 2:
                 return "پاسخ سرویس گزارش معتبر نیست."
 
             success, report_message = result
+
+            if not isinstance(success, bool):
+                return "وضعیت ساخت گزارش معتبر نیست."
 
             if not isinstance(report_message, str):
                 return "پاسخ سرویس گزارش معتبر نیست."
@@ -229,7 +252,7 @@ class NexaGateway:
             logger.exception("Report creation failed.")
             return "هنگام ساخت گزارش خطایی رخ داد."
 
-    def handle_general_ai(self, chat_id, message):
+    def handle_general_ai(self, chat_id, message, user_id=None):
 
         if self.ai_engine is None:
             return (
@@ -237,10 +260,13 @@ class NexaGateway:
                 "بخش پژوهش Nexa AI همچنان در دسترس است."
             )
 
+        if user_id is None:
+            return "شناسه کاربر معتبر نیست."
+
         try:
             return self.ai_engine.generate_response(
                 message=message,
-                user_id=str(chat_id)
+                user_id=str(user_id)
             )
 
         except Exception:

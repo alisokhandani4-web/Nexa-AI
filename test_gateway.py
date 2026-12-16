@@ -343,6 +343,57 @@ def test_admin_authorization_fails_closed():
 
         assert response == gateway.ADMIN_REQUIRED_MESSAGE
 
+def test_group_research_report_isolation():
+    """Users in the same group must have isolated research sessions."""
+
+    with tempfile.TemporaryDirectory() as temp_dir:
+        research = MockResearchService()
+
+        gateway, _, _ = create_gateway(
+            Path(temp_dir) / "test.db",
+            research_service=research
+        )
+
+        # Two users share one group chat.
+        gateway.handle_message(
+            "group_1",
+            "/research موضوع کاربر اول",
+            user_id="user_1"
+        )
+
+        gateway.handle_message(
+            "group_1",
+            "/research موضوع کاربر دوم",
+            user_id="user_2"
+        )
+
+        # Report request from the first user.
+        gateway.handle_message(
+            "group_1",
+            "/report",
+            user_id="user_1"
+        )
+
+        assert research.last_chat_id == "user_1"
+
+        # Report request from the second user.
+        gateway.handle_message(
+            "group_1",
+            "/report",
+            user_id="user_2"
+        )
+
+        assert research.last_chat_id == "user_2"
+
+
+
+
+
+
+
+
+
+
 
 # --------------------------------------------------
 # Manual test runner
@@ -365,8 +416,9 @@ if __name__ == "__main__":
         test_provider_commands_without_user_id,
         test_unauthorized_user_cannot_change_provider,
         test_authorized_admin_can_access_provider_commands,
-        test_admin_authorization_fails_closed
-    ]
+        test_admin_authorization_fails_closed,
+                test_group_research_report_isolation,
+]
 
     print("=" * 50)
     print("NEXA AI - GATEWAY SECURITY TEST")
