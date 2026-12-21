@@ -626,7 +626,6 @@ class BaleResearchService:
 
             response.raise_for_status()
             data = response.json()
-
         except requests.Timeout:
             self.logger.warning("Research API timeout.")
             return {

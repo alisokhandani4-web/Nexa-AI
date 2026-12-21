@@ -117,6 +117,10 @@ def test_split_message():
         limit=10
     )
 
+    assert len(result) == 3
+    assert "".join(result) == "A" * 25
+    assert all(len(part) <= 10 for part in result)
+
 def test_retry_delay_grows_and_has_a_maximum():
     from core.bot_resilience import RetryPolicy
 
